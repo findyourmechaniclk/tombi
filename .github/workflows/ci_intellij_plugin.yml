@@ -53,6 +53,11 @@ jobs:
           install_args: "java"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4.4.3
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
       - name: Build plugin
         working-directory: ./editors/intellij
         run: |
@@ -201,7 +206,7 @@ jobs:
             "s/(pluginVersion = [^[:space:]]+)/\\1-nightly.$(git rev-parse --short HEAD)/g" \
             gradle.properties
 
-          NIGHTLY_VERSION=$(grep -oP '^pluginVersion = \K\S+' gradle.properties)
+          NIGHTLY_VERSION=$(grep -oP '^pluginVersion = \\K\\S+' gradle.properties)
 
           ./gradlew publishPlugin -Pchannel=Nightly -PpluginVersion=${NIGHTLY_VERSION}
 
